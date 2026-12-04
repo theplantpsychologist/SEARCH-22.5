@@ -83,8 +83,7 @@ export function renderDetail(result, index) {
   state.currentDetailIndex = index;
   modalGrid.replaceChildren();
   if (!result) return;
-  const norm = (Math.sqrt(result.heat.query.reduce((sum, val) => sum + val * val, 0)));
-  const quality = getMatchQuality(result.distance/norm, state.queryNodeCount);
+  const quality = getMatchQuality(result.distance, state.queryNodeCount);
   
   // Use the universal English key for the CSS styling
   modalMeta.dataset.quality = quality.key; 

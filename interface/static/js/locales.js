@@ -62,7 +62,7 @@ export const Locales = {
     fetchingResults: "Fetching results...",
     resultsLoaded: "result(s) loaded.",
     option: "Option",
-    matchQuality: "Match quality",
+    matchQuality: "Match similarity",
     id: "ID",
     
     // Detail Modal
@@ -86,11 +86,11 @@ export const Locales = {
     querySuccess1: "Successfully queried", //"Successfully queried __ patterns in __s"
     querySuccess2: "patterns in",
 
-    qualityGreat: "Great",
-    qualityGood: "Good",
-    qualityAcceptable: "Acceptable",
-    qualityPoor: "Poor",
-    qualityTerrible: "Terrible",
+    qualityGreat: "Almost identical",
+    qualityGood: "Close match",
+    qualityAcceptable: "Partial match",
+    qualityPoor: "Rough similarities",
+    qualityTerrible: "Distant match",
 
     instrTarget: "Target vertex.",
     instrVertexPair: "Crease through the circled points.",
@@ -125,14 +125,14 @@ export const Locales = {
     heroSubtitle: "Explore the world of 22.5 origami design.",
     launchEngine: "Launch engine",
     faqTitle: "Frequently asked questions",
-faqQ1: "Why does the search sometimes take a long time?",
+    faqQ1: "Why does the search sometimes take a long time?",
     faqA1: "The query time usually completes within 10s. The loading time is proportional to the number of results you request, and is slightly slower for larger trees.",
     faqQ2: "Why do none of the results match the tree I asked for?",
     faqA2: "This system is drawing from a finite library, so the closest match will likely not be a perfect match. It is up to you, the artist, to take it the rest of the way.",
     faqQ3: "Are the crease patterns really flat foldable?",
     faqA3: "Technically, they are only locally flat foldable (satisfying Kawasaki's theorem) but may have self-intersection or incorrect mountain-valley assignment. This is because the search algorithm does not depend on mountain-valley assignment. If you are having issues folding the crease patterns because of this, ask for help in the Discord server.",
-    faqQ4: "What are the \"great\", \"good\", \"acceptable\" etc metrics?",
-    faqA4: "The system will attempt to convert a numerical distance metric into a semantic quality evaluation. This provides surface-level feedback at a glance, but you should always take the system's judgment with a grain of salt.",
+    faqQ4: "What is a \"close match\", \"distant match\", etc?",
+    faqA4: "The system will attempt to convert a numerical distance metric into a semantic evaluation of how much shaping effort would be needed to turn this match into the query tree. This provides surface-level feedback at a glance, but you should always take the system's judgement with a grain of salt.",
     docInProgress: "This documentation is still in progress. If you have more questions, please join the community on",
     createdBy: "Created by",
     sourceCode: "Source code is available on",
