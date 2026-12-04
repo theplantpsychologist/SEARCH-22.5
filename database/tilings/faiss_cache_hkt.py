@@ -127,14 +127,17 @@ def build_zscore_index_for_db(N, symmetry):
 if __name__ == "__main__":
     # Build caches for all DB configurations
     configs = [
+        (2, 'diag'),
+        (2, 'book'),
+        (2, 'none'),
         (3, 'diag'), 
         (3, 'none'),
         (3, 'book'),
         (4, 'diag'), 
         (4, 'book'),
         (4, 'none'), 
-        (5, 'diag'),
-        (6, 'book')
+        # (5, 'diag'),
+        # (6, 'book')
     ]
     for N, sym in configs:
         build_zscore_index_for_db(N, sym)

@@ -41,7 +41,7 @@ def compute_wks_signature(eigenvalues, dim=DIMENSION):
     
     # Convert PDF to CDF
     cumulative = np.cumsum(signatures, axis=1)
-    
+    # cumulative = signatures
     # Normalize by Total Spectral Mass (Forces the final bucket to 1.0)
     # This isolates the proportional shape of the tree and ignores raw node count
     row_max = cumulative[:, -1:]
@@ -170,10 +170,10 @@ if __name__ == "__main__":
         (4, 'diag'), 
         (4, 'book'),
         (4, 'none'), 
-        (5, 'diag'),
-        (5, 'book'),
-        (5, 'none'),
-        (6, 'book')
+        # (5, 'diag'),
+        # (5, 'book'),
+        # (5, 'none'),
+        # (6, 'book')
     ]
     # To test, uncomment build_wks_index_for_db to rebuild caches first
     for N, sym in configs:
