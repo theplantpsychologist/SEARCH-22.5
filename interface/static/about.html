@@ -104,22 +104,22 @@
         <h2 data-i18n="faqTitle">Frequently asked questions</h2>
         <details class="faq-item">
           <summary data-i18n="faqQ1">Why does the search sometimes take a long time?</summary>
-          <p data-i18n="faqA1">The query time depends on the size of the tree you input and the number of results you request, and to a lesser degree, the number of other simultaneous users. If speed becomes a significant issue, there may be some updates in the future to optimize the algorithms.</p>
+          <p data-i18n="faqA1">The query time usually completes within 10s. The loading time is proportional to the number of results you request, and is slightly slower for larger trees.</p>
         </details>
 
         <details class="faq-item">
           <summary data-i18n="faqQ2">Why do none of the results match the tree I asked for?</summary>
-          <p data-i18n="faqA2">This system gives you what you want, not what you ask for. Every crease pattern you get will be flat foldable and feel natural to fold, much like a traditional base. The tradeoff is that it might not match your tree exactly. That's where you, the artist, take it the rest of the way.</p>
+          <p data-i18n="faqA2">This system is drawing from a finite library, so the closest match will likely not be a perfect match. It is up to you, the artist, take it the rest of the way.</p>
         </details>
 
         <details class="faq-item">
           <summary data-i18n="faqQ3">Are the crease patterns really flat foldable?</summary>
-          <p data-i18n="faqA3">Technically, they are only geometrically flat foldable (with respect to Kawasaki's theorem) but may have self intersection or incorrect mountain-valley assignment. In fact, the hinges (grey lines) are unassigned creases. This is because the tree structure that the search algorithm is built off of does not depend on mountain valley assignment, so this part is once again left to you, the artist, to figure out.</p>
+          <p data-i18n="faqA3">Technically, they are only locally flat foldable (satisfying Kawasaki's theorem) but may have self intersection or incorrect mountain-valley assignment. This is because the search algorithm does not depend on mountain valley assignment. If you are having issues folding the crease patterns because of this, ask for help in the Discord server.</p>
         </details>
 
         <details class="faq-item">
           <summary data-i18n="faqQ4">What are the "great", "good", "acceptable" etc metrics?</summary>
-          <p data-i18n="faqA4">For some trees, the nearest match is very different, while for others, it can find a near-perfect match. The system has a number that describes this distance and will make a guess to assign it a semantic description.</p>
+          <p data-i18n="faqA4">The system will attempt to convert a numerical distance metric into a semantic quality evaluation. This provides surface-level feedback at a glance, but you should always take the system's judgement with a grain of salt.</p>
         </details>
         
         <p><span data-i18n="docInProgress">This documentation is still in progress. If you have more questions, please join the community on</span> <a href="https://discord.gg/5YcGh8b9yC">Discord</a>.</p>
@@ -127,7 +127,8 @@
 
       <footer class="about-footer">
         <p>
-          Removed for anonymized review
+          <span data-i18n="createdBy">Created by</span> <a href="https://www.instagram.com/theplantpsychologist/">Brandon Wong</a>. 
+          <span data-i18n="sourceCode">Source code is available on</span> <a href="https://github.com/theplantpsychologist/SEARCH-22.5">Github</a>.
         </p>
       </footer>
     </main>
