@@ -37,7 +37,7 @@ database/logs/
 
 *.zip
 *.csv
-
+*.npz
 *.zip
 *.db
 *.db-wal
