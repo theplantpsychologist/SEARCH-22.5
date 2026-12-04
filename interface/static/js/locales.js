@@ -84,6 +84,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "Done",
+    rerankPoolSize: "CWKS Rerank Pool Size",
+    rerankPoolHint: "Top CWKS hits pooled before sorting by match score (set equal to Search Size to disable reranking).",
     errorNoDbConfig: "Please select at least one symmetry mode and topology complexity.",
 
     // Results Panel
@@ -233,6 +235,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "Hecho",
+    rerankPoolSize: "Tamaño del grupo de reordenación CWKS",
+    rerankPoolHint: "Mejores coincidencias CWKS agrupadas antes de ordenar por puntuación de coincidencia (iguálalo al tamaño de búsqueda para desactivar la reordenación).",
     errorNoDbConfig: "Selecciona al menos un modo de simetría y una complejidad topológica.",
 
     thumbDisplay: "Visualización de miniaturas",
@@ -376,6 +380,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "Terminé",
+    rerankPoolSize: "Taille du lot de reclassement CWKS",
+    rerankPoolHint: "Meilleurs résultats CWKS regroupés avant le tri par score de correspondance (mettez la même valeur que le nombre de résultats pour désactiver le reclassement).",
     errorNoDbConfig: "Veuillez sélectionner au moins un mode de symétrie et une complexité topologique.",
 
     thumbDisplay: "Affichage des vignettes",
@@ -519,6 +525,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "Concluído",
+    rerankPoolSize: "Tamanho do grupo de reordenação CWKS",
+    rerankPoolHint: "Melhores resultados CWKS agrupados antes da ordenação por pontuação de correspondência (use o mesmo valor do tamanho da busca para desativar a reordenação).",
     errorNoDbConfig: "Selecione pelo menos um modo de simetria e uma complexidade topológica.",
 
     thumbDisplay: "Exibição de miniaturas",
@@ -662,6 +670,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "完了",
+    rerankPoolSize: "CWKS 再ランキング候補数",
+    rerankPoolHint: "一致スコアで並べ替える前に集める CWKS 上位候補の数（検索サイズと同じ値にすると再ランキングは無効になります）。",
     errorNoDbConfig: "対称性モードとトポロジーの複雑さを少なくとも1つずつ選択してください。",
 
     thumbDisplay: "サムネイル表示",
@@ -805,6 +815,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "완료",
+    rerankPoolSize: "CWKS 재순위 후보 수",
+    rerankPoolHint: "일치 점수로 정렬하기 전에 모으는 CWKS 상위 결과 수 (검색 개수와 같게 설정하면 재순위가 비활성화됩니다).",
     errorNoDbConfig: "대칭 모드와 위상 복잡도를 각각 하나 이상 선택하세요.",
 
     thumbDisplay: "썸네일 표시",
@@ -948,6 +960,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "完成",
+    rerankPoolSize: "CWKS 重排序候选池大小",
+    rerankPoolHint: "按匹配分数排序前汇集的 CWKS 前列结果数量（设为与搜索数量相同即可关闭重排序）。",
     errorNoDbConfig: "请至少选择一种对称模式和拓扑复杂度。",
 
     thumbDisplay: "缩略图显示",
@@ -1091,6 +1105,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "完成",
+    rerankPoolSize: "CWKS 重新排序候選池大小",
+    rerankPoolHint: "依匹配分數排序前彙集的 CWKS 前列結果數量（設為與搜尋數量相同即可關閉重新排序）。",
     errorNoDbConfig: "請至少選擇一種對稱模式和拓撲複雜度。",
 
     thumbDisplay: "縮圖顯示",
@@ -1234,6 +1250,8 @@ export const Locales = {
     symB: "b",
     symN: "n",
     done: "Xong",
+    rerankPoolSize: "Kích thước nhóm xếp hạng lại CWKS",
+    rerankPoolHint: "Số kết quả CWKS hàng đầu được gom lại trước khi sắp xếp theo điểm khớp (đặt bằng Số kết quả để tắt xếp hạng lại).",
     errorNoDbConfig: "Vui lòng chọn ít nhất một chế độ đối xứng và một mức độ phức tạp tô-pô.",
 
     thumbDisplay: "Hiển thị hình thu nhỏ",

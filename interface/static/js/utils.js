@@ -55,13 +55,12 @@ export function getMatchQuality(score) {
   // const safeQ = Math.max(qEdges, 1);
   // const safeDb = Math.max(dbEdges, 1);
   // const score = Math.log10(safeDist) + 1.85 * Math.abs(Math.log(safeDb / safeQ));
-  const lang = localStorage.getItem('explori_lang') || 'en';
-  const dict = Locales[lang] || Locales['en'];
+  const dict = getDict();
   if (score < -3.04) return { key: "Great", label: dict.qualityGreat };
   if (score < -2.00) return { key: "Good", label: dict.qualityGood };
   if (score < -0.82) return { key: "Acceptable", label: dict.qualityAcceptable };
-  if (score < -0.49) return { key: "Terrible", label: dict.qualityTerrible };
-  return "Terrible";
+  if (score < -0.49) return { key: "Poor", label: dict.qualityPoor };
+  return { key: "Terrible", label: dict.qualityTerrible };
 }
 
 export function exportFold(cp) {

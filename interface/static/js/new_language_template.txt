@@ -60,6 +60,8 @@ symD: "d", // column headers; match the letters used in pattern IDs
 symB: "b",
 symN: "n",
 done: "Done",
+rerankPoolSize: "CWKS Rerank Pool Size",
+rerankPoolHint: "Top CWKS hits pooled before sorting by match score (set equal to Search Size to disable reranking).",
 errorNoDbConfig: "Please select at least one symmetry mode and topology complexity.",
 
 // Results Panel
