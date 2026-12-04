@@ -154,5 +154,6 @@ def plot_specific_tiling_megaplot(results):
     plt.show()
 
 if __name__ == "__main__":
-    results = pull_specific_tiling(50000, 5, 'book')
-    plot_specific_tiling_megaplot(results)
+    for i in range(18):
+        results = pull_specific_tiling(random.randint(0, 43), 2, 'none')
+        plot_specific_tiling_megaplot(results)

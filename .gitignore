@@ -37,7 +37,7 @@ database/tilings/storage/
 
 *.zip
 *.csv
-
+*.npz
 *.zip
 *.db
 *.db-wal

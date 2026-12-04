@@ -6,6 +6,9 @@ import math
 import itertools
 import mmh3
 from wakepy import keep
+import os
+import json
+import queue
 
 from sqlalchemy import create_engine, Column, Integer, LargeBinary, Boolean, String, text, BigInteger, func
 from sqlalchemy.orm import declarative_base, sessionmaker
@@ -203,12 +206,20 @@ def generate_viable_prefixes(N, symmetry, prefix_length):
             
     print(f"\nZ3 pruning complete! Shrunk search tree from {2**prefix_length} down to {len(valid_prefixes)} viable prefixes in {time.time()-t0:.1f}s.\n")
     return valid_prefixes
-def z3_worker(task_queue, result_queue, N, symmetry):
+def z3_worker(task_queue, result_queue, N, symmetry, deadline=None):
     ordered_edges = get_ordered_internal_edges(N)
     boundary_edges = get_boundary_edges(N)
     
     while True:
-        task = task_queue.get()
+        # Stop picking up new prefixes once the time limit is reached
+        if deadline is not None and time.time() >= deadline:
+            break
+
+        try:
+            task = task_queue.get(timeout=1.0)
+        except queue.Empty:
+            continue
+
         if task is None: 
             break 
         
@@ -222,7 +233,6 @@ def z3_worker(task_queue, result_queue, N, symmetry):
             s.add(edge_vars[ordered_edges[i]] == (bit == '1'))
 
         # CORE Z3 CONSTRAINTS 
-        cells = {}
         for x in range(N):
             for y in range(N):
                 d1 = tuple(sorted(((x, y), (x+1, y+1))))
@@ -247,20 +257,7 @@ def z3_worker(task_queue, result_queue, N, symmetry):
                 if re in edge_vars:
                     s.add(var == edge_vars[re])
 
-        for x in range(1, N):
-            for y in range(1, N):
-                neighbors = [
-                    (x+1, y), (x+1, y+1), (x, y+1), (x-1, y+1),
-                    (x-1, y), (x-1, y-1), (x, y-1), (x+1, y-1)
-                ]
-                e_vars = [edge_vars[tuple(sorted(((x,y), nbr)))] for nbr in neighbors]
-                pairs = [(e_vars[0], e_vars[4]), (e_vars[2], e_vars[6]), 
-                         (e_vars[1], e_vars[5]), (e_vars[3], e_vars[7])]
-                any_straight = Or(*[And(p[0], p[1]) for p in pairs])
-                all_paired = And([p[0] == p[1] for p in pairs])
-                s.add(Implies(any_straight, all_paired))
-
-        # 4. SOLVE AND COMPRESS (WITH TIME-BASED FLUSHING)
+        # SOLVE AND COMPRESS (WITH TIME-BASED FLUSHING)
         found_states = []
         models_checked = 0
         BATCH_SIZE = 50 
@@ -283,7 +280,6 @@ def z3_worker(task_queue, result_queue, N, symmetry):
             
             s.add(Or(*block_clause))
             
-            # Global Filter
             if is_valid_tiling_global(current_active + boundary_edges):
                 canonical_edges = get_canonical_hash(current_active + boundary_edges, N)
                 internal_canonical = [e for e in canonical_edges if e not in boundary_edges]
@@ -296,43 +292,73 @@ def z3_worker(task_queue, result_queue, N, symmetry):
                     "hash": hash_val
                 })
                 
-            # --- Heartbeat Print & Time-Based DB Flush ---
             current_time = time.time()
             
-            # Print a heartbeat every 10 seconds so we know Z3 isn't stuck
             if current_time - last_print_time > 10:
                 print(f"[Worker] Prefix ID {prefix_id} active | {models_checked} raw Z3 models evaluated so far...")
                 last_print_time = current_time
                 
-            # Flush if we hit 50 items, OR if 15 seconds have passed and we have at least 1 item
             if len(found_states) >= BATCH_SIZE or (len(found_states) > 0 and (current_time - last_flush_time > 15)):
-                result_queue.put((prefix_id, found_states, False)) # False = prefix not done yet
+                result_queue.put((prefix_id, found_states, False))
                 found_states = []
                 last_flush_time = current_time
                 
-        # Send any remaining states and signal that this prefix is COMPLETE
+        # Send remaining states and signal that this prefix is COMPLETE
         result_queue.put((prefix_id, found_states, True))
 # =============================================================================
 # MULTIPROCESSING: DATABASE WRITER
 # =============================================================================
-
-def db_writer(db_uri, result_queue, total_prefixes):
+def db_writer(db_uri, result_queue, stats_filepath, update_interval=1000):
     engine = create_engine(db_uri)
     Session = sessionmaker(bind=engine)
     session = Session()
     
-    processed = 0
+    # Baseline counts from DB (supports resuming across multiple runs)
+    total_prefixes = session.query(Prefix).count()
+    completed_prefixes = session.query(Prefix).filter_by(is_done=True).count()
+    total_unique_in_db = session.query(State).count()
+    
     t_start = time.time()
+    unique_added_this_run = 0
+    next_log_threshold = update_interval
+
+    def _write_stats(status="running"):
+        elapsed = time.time() - t_start
+        avg_time = (elapsed / unique_added_this_run) if unique_added_this_run > 0 else 0.0
+        
+        if completed_prefixes > 0:
+            avg_per_prefix = total_unique_in_db / completed_prefixes
+            projected_total = round(avg_per_prefix * total_prefixes)
+        else:
+            avg_per_prefix = 0.0
+            projected_total = None
+
+        stats = {
+            "status": status,
+            "total_prefixes": total_prefixes,
+            "completed_prefixes": completed_prefixes,
+            "prefix_completion_pct": round((completed_prefixes / total_prefixes) * 100, 4) if total_prefixes > 0 else 0.0,
+            "total_unique_topologies": total_unique_in_db,
+            "unique_topologies_added_this_run": unique_added_this_run,
+            "avg_topologies_per_prefix": round(avg_per_prefix, 2),
+            "projected_total_topologies": projected_total,
+            "total_elapsed_sec": round(elapsed, 3),
+            "avg_sec_per_unique_topology": round(avg_time, 6),
+            "topologies_per_sec": round(unique_added_this_run / elapsed, 3) if elapsed > 0 else 0.0,
+        }
+        with open(stats_filepath, "w") as f:
+            json.dump(stats, f, indent=2)
+
+    _write_stats(status="running")
     
     while True:
         res = result_queue.get()
-        if res is None: break # Poison pill
+        if res is None: 
+            break # Poison pill
         
-        prefix_id, states, _ = res
+        prefix_id, states, is_prefix_done = res
         
-        # 1. Bulk save NEWLY discovered topologies incrementally
         if states:
-            # Reformat the dictionaries into SQLAlchemy insert values
             insert_values = [
                 {
                     "prefix_id": prefix_id, 
@@ -342,38 +368,44 @@ def db_writer(db_uri, result_queue, total_prefixes):
                 for s in states
             ]
             
-            # INSERT OR IGNORE based strictly on the 64-bit Hash
             stmt = insert(State).values(insert_values)
             stmt = stmt.on_conflict_do_nothing(index_elements=['hashed_state'])
-            session.execute(stmt)
-            session.commit() # Safely committed to disk immediately!
+            result = session.execute(stmt)
+            session.commit()
             
-        # 2. Mark Prefix as done ONLY when the worker signals it has exhausted the prefix
-        # if is_complete:
-        #     session.query(Prefix).filter_by(id=prefix_id).update({"is_done": True})
-        #     session.commit()
+            unique_added_this_run += result.rowcount
+            total_unique_in_db += result.rowcount
             
-        #     processed += 1
-        #     elapsed = time.time() - t_start
-        #     print(f">>> [DB Writer] Progress: [{processed}/{total_prefixes}] Prefixes Exhausted | Time: {elapsed:.1f}s")
+            if unique_added_this_run >= next_log_threshold:
+                _write_stats(status="running")
+                while next_log_threshold <= unique_added_this_run:
+                    next_log_threshold += update_interval
+
+        if is_prefix_done:
+            session.query(Prefix).filter_by(id=prefix_id).update({"is_done": True})
+            session.commit()
+            completed_prefixes += 1
+            _write_stats(status="running")
+
+    final_status = "completed" if completed_prefixes >= total_prefixes else "time_limit_reached"
+    _write_stats(status=final_status)
+    session.close()
+    engine.dispose()
+
 # =============================================================================
 # MAIN ORCHESTRATOR
 # =============================================================================
-
-if __name__ == "__main__":
-
-    mp.freeze_support() # Safe execution on Windows
+def build_database(N, symmetry, prefix_length=16, update_interval=1000, max_runtime_sec=None):
+    print(f"\n===== Start Database Build: N={N}, Symmetry={symmetry}, Prefix={prefix_length} =====")
+    if max_runtime_sec is not None:
+        print(f"Time limit set: {max_runtime_sec}s (workers will finish active prefixes cleanly)")
     
-
-    # --- CONFIGURATION ---
-    N = 5
-    symmetry = "none"
-    prefix_length = 26
-
-    print(f"Configuration: N={N}, Symmetry={symmetry}")
-    # ---------------------
+    storage_dir = "database/tilings/storage"
+    os.makedirs(storage_dir, exist_ok=True)
     
-    db_uri = f'sqlite:///database/tilings/storage/topologies_{N}_{symmetry}.db'
+    db_uri = f"sqlite:///{storage_dir}/topologies_{N}_{symmetry}.db"
+    stats_filepath = os.path.join(storage_dir, f"stats_{N}_{symmetry}.json")
+    
     engine = create_engine(db_uri)
     Base.metadata.create_all(engine)
     
@@ -382,65 +414,178 @@ if __name__ == "__main__":
     session.execute(text("PRAGMA journal_mode=WAL;"))
     session.execute(text("PRAGMA synchronous=NORMAL;")) 
     
+    # 1. Initialize the Prefixes via Z3 Pre-Pruning (if starting fresh)
+    if session.query(Prefix).count() == 0:
+        print(f"Prefix Length: {prefix_length} bits")
+        valid_bits = generate_viable_prefixes(N, symmetry, prefix_length)
+        prefix_objects = [Prefix(bits=b) for b in valid_bits]
+        session.bulk_save_objects(prefix_objects)
+        session.commit()
+        
+    pending_prefixes = session.query(Prefix).filter_by(is_done=False).order_by(func.random()).all()
+    total_pending = len(pending_prefixes)
+    
+    if total_pending == 0:
+        print(f"Database topologies_{N}_{symmetry}.db is already complete! Skipping.")
+        session.close()
+        engine.dispose()
+        return
+        
+    print(f"Resuming operation: {total_pending} prefixes left to process.")
+    
+    # 2. Setup Queues and Processes
+    task_queue = mp.Queue()
+    result_queue = mp.Queue()
+    
+    # Feed tasks BEFORE starting workers (do NOT mark is_done=True here)
+    for prefix in pending_prefixes:
+        task_queue.put((prefix.id, prefix.bits))
+        
+    num_cores = max(1, mp.cpu_count() - 1) 
+    for _ in range(num_cores):
+        task_queue.put(None)
+        
+    print(f"Spinning up {num_cores} Z3 Worker processes...")
+    deadline = (time.time() + max_runtime_sec) if max_runtime_sec is not None else None
+    
+    writer_proc = mp.Process(
+        target=db_writer, 
+        args=(db_uri, result_queue, stats_filepath, update_interval)
+    )
+    writer_proc.start()
+    
+    worker_procs = []
+    for _ in range(num_cores):
+        p = mp.Process(target=z3_worker, args=(task_queue, result_queue, N, symmetry, deadline))
+        p.start()
+        worker_procs.append(p)
+        
+    # 3. Wait for workers to finish their active prefixes
+    for p in worker_procs:
+        p.join()
+        
+    # Drain any unconsumed tasks so the Queue feeder thread doesn't hang on exit
+    while True:
+        try:
+            task_queue.get_nowait()
+        except queue.Empty:
+            break
+            
+    result_queue.put(None)
+    writer_proc.join()
+    
+    final_count = session.query(State).count()
+    remaining = session.query(Prefix).filter_by(is_done=False).count()
+    print(f"===== End Database Build: N={N}, Symmetry={symmetry} =====")
+    print(f"Total Unique Topologies in DB: {final_count} | Remaining Prefixes: {remaining}")
+    
+    session.close()
+    engine.dispose()
+
+
+if __name__ == "__main__":
+    mp.freeze_support()
+
+    # Queue of (N, symmetry, prefix_length, max_runtime_sec)
+    build_queue = [
+        (5, "book", 24, 3600),   # 1 hour
+        (5, "diag", 26, 3600),   # 1 hour
+        (5, "none", 28, 3600),   # 1 hour
+        # (4, "book", 24, 7200),   # 2 hours
+        # (4, "diag", 24, 7200),   # 2 hours
+        # (4, "none", 24, 7200),   # 1 hour
+    ]
+
     with keep.running():
-        print("===== Start Database Build =====")
+        for N, symmetry, prefix_length, max_runtime_sec in build_queue:
+            build_database(
+                N=N,
+                symmetry=symmetry,
+                prefix_length=prefix_length,
+                update_interval=10000,
+                max_runtime_sec=max_runtime_sec
+            )
+# if __name__ == "__main__":
+
+#     mp.freeze_support() # Safe execution on Windows
+    
+
+#     # --- CONFIGURATION ---
+#     N = 4
+#     symmetry = "book"
+#     prefix_length = 16
+
+#     print(f"Configuration: N={N}, Symmetry={symmetry}")
+#     # ---------------------
+    
+#     db_uri = f'sqlite:///database/tilings/storage/topologies_{N}_{symmetry}.db'
+#     engine = create_engine(db_uri)
+#     Base.metadata.create_all(engine)
+    
+#     Session = sessionmaker(bind=engine)
+#     session = Session()
+#     session.execute(text("PRAGMA journal_mode=WAL;"))
+#     session.execute(text("PRAGMA synchronous=NORMAL;")) 
+    
+#     with keep.running():
+#         print("===== Start Database Build =====")
         
-        # 1. Initialize the Prefixes via Z3 Pre-Pruning (if starting fresh)
-        if session.query(Prefix).count() == 0:
-            print(f"Prefix Length: {prefix_length} bits")
-            valid_bits = generate_viable_prefixes(N, symmetry, prefix_length)
-            prefix_objects = [Prefix(bits=b) for b in valid_bits]
-            session.bulk_save_objects(prefix_objects)
-            session.commit()
+#         # 1. Initialize the Prefixes via Z3 Pre-Pruning (if starting fresh)
+#         if session.query(Prefix).count() == 0:
+#             print(f"Prefix Length: {prefix_length} bits")
+#             valid_bits = generate_viable_prefixes(N, symmetry, prefix_length)
+#             prefix_objects = [Prefix(bits=b) for b in valid_bits]
+#             session.bulk_save_objects(prefix_objects)
+#             session.commit()
             
-        # pending_prefixes = session.query(Prefix).filter_by(is_done=False).all()
-        # total_pending = len(pending_prefixes)
-        pending_prefixes = session.query(Prefix).filter_by(is_done=False).order_by(func.random()).all()
-        total_pending = len(pending_prefixes)
+#         # pending_prefixes = session.query(Prefix).filter_by(is_done=False).all()
+#         # total_pending = len(pending_prefixes)
+#         pending_prefixes = session.query(Prefix).filter_by(is_done=False).order_by(func.random()).all()
+#         total_pending = len(pending_prefixes)
         
-        if total_pending == 0:
-            print("Database is already complete!")
-            exit()
+#         if total_pending == 0:
+#             print("Database is already complete!")
+#             exit()
             
-        print(f"Resuming operation: {total_pending} prefixes left to process.")
+#         print(f"Resuming operation: {total_pending} prefixes left to process.")
         
-        # 2. Setup Queues and Processes
-        task_queue = mp.Queue()
-        result_queue = mp.Queue()
+#         # 2. Setup Queues and Processes
+#         task_queue = mp.Queue()
+#         result_queue = mp.Queue()
         
-        num_cores = max(1, mp.cpu_count() - 1) 
-        print(f"Spinning up {num_cores} Z3 Worker processes...")
+#         num_cores = max(1, mp.cpu_count() - 1) 
+#         print(f"Spinning up {num_cores} Z3 Worker processes...")
         
-        writer_proc = mp.Process(target=db_writer, args=(db_uri, result_queue, total_pending))
-        writer_proc.start()
+#         writer_proc = mp.Process(target=db_writer, args=(db_uri, result_queue, total_pending))
+#         writer_proc.start()
         
-        worker_procs = []
-        for _ in range(num_cores):
-            p = mp.Process(target=z3_worker, args=(task_queue, result_queue, N, symmetry))
-            p.start()
-            worker_procs.append(p)
+#         worker_procs = []
+#         for _ in range(num_cores):
+#             p = mp.Process(target=z3_worker, args=(task_queue, result_queue, N, symmetry))
+#             p.start()
+#             worker_procs.append(p)
             
-        # 3. Feed the tasks
-        for prefix in pending_prefixes:
-            prefix.is_done = True
-            session.commit()
-            task_queue.put((prefix.id, prefix.bits))
+#         # 3. Feed the tasks
+#         for prefix in pending_prefixes:
+#             prefix.is_done = True
+#             session.commit()
+#             task_queue.put((prefix.id, prefix.bits))
             
-        # Send poison pills to workers
-        for _ in range(num_cores):
-            task_queue.put(None)
+#         # Send poison pills to workers
+#         for _ in range(num_cores):
+#             task_queue.put(None)
             
-        # Wait for workers to finish
-        for p in worker_procs:
-            p.join()
+#         # Wait for workers to finish
+#         for p in worker_procs:
+#             p.join()
             
-        # Send poison pill to writer
-        result_queue.put(None)
-        writer_proc.join()
+#         # Send poison pill to writer
+#         result_queue.put(None)
+#         writer_proc.join()
         
-        final_count = session.query(State).count()
-        print("===== End Database Build =====")
-        print(f"Total Unique Topologies Generated: {final_count}")
+#         final_count = session.query(State).count()
+#         print("===== End Database Build =====")
+#         print(f"Total Unique Topologies Generated: {final_count}")
 
 """
 Back of the envelope scaling calculations

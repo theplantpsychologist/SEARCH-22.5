@@ -7,8 +7,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import math
 from z3.z3 import BoolVal, Solver, Bool, And, Or, Not, If, sat, Implies
-import cProfile
-import pstats
 
 # =============================================================================
 # 1. GEOMETRY & SYMMETRY HELPERS (D4 Group)
@@ -181,25 +179,25 @@ def enumerate_graphs(N=3, symmetry='none'):
                 s.add(var == edge_vars[re])
 
     # D. LOCAL TOPOLOGY RULE (T-Junctions Only)
-    for x in range(1, N):
-        for y in range(1, N):
-            # 8 neighbors in CCW order starting from Right
-            neighbors = [
-                (x+1, y), (x+1, y+1), (x, y+1), (x-1, y+1),
-                (x-1, y), (x-1, y-1), (x, y-1), (x+1, y-1)
-            ]
-            e_vars = [edge_vars[tuple(sorted(((x,y), nbr)))] for nbr in neighbors]
+    # for x in range(1, N):
+    #     for y in range(1, N):
+    #         # 8 neighbors in CCW order starting from Right
+    #         neighbors = [
+    #             (x+1, y), (x+1, y+1), (x, y+1), (x-1, y+1),
+    #             (x-1, y), (x-1, y-1), (x, y-1), (x+1, y-1)
+    #         ]
+    #         e_vars = [edge_vars[tuple(sorted(((x,y), nbr)))] for nbr in neighbors]
                 
-            # Strict T-Junctions
-            pairs = [
-                (e_vars[0], e_vars[4]), # R, L
-                (e_vars[2], e_vars[6]), # U, D
-                (e_vars[1], e_vars[5]), # UR, DL
-                (e_vars[3], e_vars[7])  # UL, DR
-            ]
-            any_straight = Or(*[And(p[0], p[1]) for p in pairs])
-            all_paired = And([p[0] == p[1] for p in pairs])
-            s.add(Implies(any_straight, all_paired))
+    #         # Strict T-Junctions
+    #         pairs = [
+    #             (e_vars[0], e_vars[4]), # R, L
+    #             (e_vars[2], e_vars[6]), # U, D
+    #             (e_vars[1], e_vars[5]), # UR, DL
+    #             (e_vars[3], e_vars[7])  # UL, DR
+    #         ]
+    #         any_straight = Or(*[And(p[0], p[1]) for p in pairs])
+    #         all_paired = And([p[0] == p[1] for p in pairs])
+    #         s.add(Implies(any_straight, all_paired))
     
     print("Z3 Constraints built. Searching for valid models...")
     
@@ -263,6 +261,8 @@ def plot_multiple_graphs(graphs, filename="renders/tilings.png", labels = []):
 
 # Run it for N=2 with Diagonal Symmetry
 if __name__ == "__main__":
+    import cProfile
+    import pstats
     print("======= Start =========")
     n = 2
 

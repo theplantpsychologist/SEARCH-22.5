@@ -30,6 +30,9 @@ from database.tilings.faiss_cache import compute_wks_signature, E_SWEEP
 # =============================================================================
 # FEDERATED QUERY FUNCTION
 # =============================================================================
+
+import time
+
 def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')], n=5):
     """
     Lightning fast federated search using cached raw CWKS signatures.
@@ -41,7 +44,6 @@ def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')]
 
     all_raw_hits = []
     search_buffer = n * 10 
-    
     print(f"\nFederated Search across {len(db_configs)} databases...")
     
     for N, sym in db_configs:
@@ -71,7 +73,6 @@ def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')]
 
     all_raw_hits.sort(key=lambda x: x['distance'])
     print("Filtering top hits for unique Crease Patterns...")
-
     results = []
     
     # Two-tier deduplication sets
@@ -80,8 +81,14 @@ def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')]
     
     active_sessions = {}
     
+    preprocess = 0
+    add_hinges_time = 0
+    fold_time = 0
+    tree_time = 0
+    packing_time = 0
     try:
         for hit in all_raw_hits:
+            t0 = time.time()
             if len(results) >= n:
                 break
                 
@@ -120,12 +127,23 @@ def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')]
                 continue
             seen_canonical_cps.add(canonical_tuple)
             
+            t1 = time.time()
+            preprocess += (t1 - t0)
+
+
             # If it passes both deduplication layers, proceed with the expensive mechanics
             cp = add_hinges(cp)
+            t2 = time.time()
+            add_hinges_time += (t2 - t1)
             fold = cp_to_fold(cp)
+            t3 = time.time()
+            fold_time += (t3 - t2)
             res_tree, packing = fold.get_tree_and_packing(include_packing=True)
+            t4 = time.time()
+            tree_time += (t4 - t3)
             res_packing = fold_to_cp(packing[0], inst_graph=packing[1], mv_reference=cp)
-            
+            t5 = time.time()
+            packing_time += (t5 - t4)
             results.append({
                 'rank': len(results) + 1,
                 'distance': hit['distance'],
@@ -144,7 +162,7 @@ def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')]
     finally:
         for s in active_sessions.values():
             s.close()
-            
+    print(f"Preprocessing Time: {preprocess:.4f}s,\n Add Hinges Time: {add_hinges_time:.4f}s,\n Fold Time: {fold_time:.4f}s,\n Tree Time: {tree_time:.4f}s,\n Packing Time: {packing_time:.4f}s")
     return results
 # =============================================================================
 # 4. VISUALIZATION & MEGAPLOT

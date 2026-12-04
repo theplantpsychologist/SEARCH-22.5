@@ -1,7 +1,5 @@
 # SEARCH-22.5
 
-## The application can be accessed at: https://225.designorigami.net/
-
 -----
 
 To setup:
@@ -20,7 +18,3 @@ To build the database, first build a topology database by setting the desired N 
 To prepare the databases for querying, run `python -m database.tilings.faiss_cache`.
 
 To start the localhost, run `python -m interface.server`.
-
------
-
-More details about this project will be availale soon. Please contact me or join the ExplOri discord server: https://discord.gg/5YcGh8b9yC
