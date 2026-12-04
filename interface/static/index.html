@@ -11,7 +11,7 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="top-bar-left">
-        <h1 id="appTitle" data-i18n="appTitle">ExplOri 22.5</h1>
+        <h1 id="appTitle" data-i18n="appTitle"></h1>
       </div>
       <div class="top-bar-actions">
         <button id="donateBtn" class="icon-btn action-icon" type="button" data-i18n-aria="donate" data-i18n-title="donate">
@@ -36,13 +36,13 @@
       <div class="modal-content settings-content">
         <button id="closeDonateModal" class="close-btn" data-i18n-aria="close">✕</button>
         <div class="modal-header">
-          <h2 data-i18n="donateTitle">Donate</h2>
+          <h2 data-i18n="donateTitle"></h2>
         </div>
         <div class="settings-panel">
-          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="donateText">This software is free to use, but costs money to host. If you find SEARCH 22.5 useful, consider supporting financially for its continued development!</p>
+          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="donateText"></p>
           <div class="actions" style="grid-template-columns: 1fr; margin-top: 16px;">
             <a href="https://www.paypal.com/paypalme/theplantpsychologist" target="_blank">
-              <button type="button" data-i18n="donatePayPal">Donate via PayPal</button>
+              <button type="button" data-i18n="donatePayPal"></button>
             </a>
           </div>
         </div>
@@ -53,13 +53,13 @@
       <div class="modal-content settings-content">
         <button id="closeDiscordModal" class="close-btn" data-i18n-aria="close">✕</button>
         <div class="modal-header">
-          <h2 data-i18n="discordTitle">Community and development</h2>
+          <h2 data-i18n="discordTitle"></h2>
         </div>
         <div class="settings-panel">
-          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="discordText">Join our Discord server to get tech support, report bugs, and request new features. You can also join the development team, chat about computational origami in general, and share your creations!</p>
+          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="discordText"></p>
           <div class="actions" style="grid-template-columns: 1fr; margin-top: 16px;">
             <a href="https://discord.gg/5YcGh8b9yC" target="_blank">
-              <button type="button" data-i18n="discordJoin">Join the community</button>
+              <button type="button" data-i18n="discordJoin"></button>
             </a>
           </div>
         </div>
@@ -70,16 +70,10 @@
       <div class="modal-content settings-content">
         <button id="closeLanguageModal" class="close-btn" data-i18n-aria="close">✕</button>
         <div class="modal-header">
-          <h2 data-i18n="languageTitle">Select Language</h2>
+          <h2 data-i18n="languageTitle"></h2>
         </div>
         <div class="settings-panel">
-          <div class="language-grid">
-            <button type="button" class="lang-btn" data-lang="en">🇺🇸 English</button>
-            <button type="button" class="lang-btn secondary" data-lang="es">🇪🇸 Español</button>
-            <button type="button" class="lang-btn secondary" data-lang="ja">🇯🇵 日本語</button>
-            <button type="button" class="lang-btn secondary" data-lang="zh">🇨🇳 中文</button>
-            <button type="button" class="lang-btn secondary" data-lang="nl">🇳🇱 Nederlands</button>
-          </div>
+          <div class="language-grid"></div>
         </div>
       </div>
     </div>
@@ -87,17 +81,17 @@
     <main class="split-view">
       <section class="left-panel">
         <div class="editor-container" style="position: relative; overflow: hidden; border-radius: 8px;">
-          <svg id="editorSvg" viewBox="0 0 800 560" role="img" aria-label="Interactive tree editor"></svg>
+          <svg id="editorSvg" viewBox="0 0 800 560" role="img" data-i18n-aria="treeEditor"></svg>
 
           <div class="editor-bottom-left-controls">
             <button id="resetTree" class="icon-btn editor-action-btn" type="button" data-i18n-aria="resetTree" data-i18n-title="resetTree">
               <img src="/assets/trash.svg" alt="" aria-hidden="true" />
             </button>
-            <button id="undoBtn" class="icon-btn editor-action-btn" type="button" title="Undo">
-              <img src="/assets/undo.svg" alt="Undo" aria-hidden="true" />
+            <button id="undoBtn" class="icon-btn editor-action-btn" type="button" data-i18n-aria="undo" data-i18n-title="undo">
+              <img src="/assets/undo.svg" alt="" aria-hidden="true" />
             </button>
-            <button id="redoBtn" class="icon-btn editor-action-btn" type="button" title="Redo">
-              <img src="/assets/redo.svg" alt="Redo" aria-hidden="true" />
+            <button id="redoBtn" class="icon-btn editor-action-btn" type="button" data-i18n-aria="redo" data-i18n-title="redo">
+              <img src="/assets/redo.svg" alt="" aria-hidden="true" />
             </button>
             <button id="downloadTreeBtn" class="icon-btn editor-action-btn" type="button" data-i18n-aria="downloadTree" data-i18n-title="downloadTree">
               <img src="/assets/download.svg" alt="" aria-hidden="true" />
@@ -124,22 +118,22 @@
           <div class="query-action-row">
             <div class="query-inputs-group">
               <div class="config-group">
-                <span class="config-label" data-i18n="symModes">Symmetry modes</span>
+                <span class="config-label" data-i18n="symModes"></span>
                 
                 <div style="display: flex; gap: 8px; align-items: center;">
-                  <div class="thumb-mode-group db-toggle-group" role="group" aria-label="Database configurations">
-                    <button type="button" class="thumb-mode-btn active" id="dbDiagBtn" data-db="diag" data-i18n-title="symDiag">
+                  <div class="thumb-mode-group db-toggle-group" role="group" data-i18n-aria="symModes">
+                    <button type="button" class="thumb-mode-btn active" id="dbDiagBtn" data-db="diag" data-i18n-aria="symDiag" data-i18n-title="symDiag">
                       <img src="/assets/diag_sym.svg" alt="" aria-hidden="true" />
                     </button>
-                    <button type="button" class="thumb-mode-btn active" id="dbBookBtn" data-db="book" data-i18n-title="symBook">
+                    <button type="button" class="thumb-mode-btn active" id="dbBookBtn" data-db="book" data-i18n-aria="symBook" data-i18n-title="symBook">
                       <img src="/assets/book_sym.svg" alt="" aria-hidden="true" />
                     </button>
-                    <button type="button" class="thumb-mode-btn active" id="dbAsymBtn" data-db="none" data-i18n-title="symAsym">
+                    <button type="button" class="thumb-mode-btn active" id="dbAsymBtn" data-db="none" data-i18n-aria="symAsym" data-i18n-title="symAsym">
                       <img src="/assets/none.svg" alt="" aria-hidden="true" />
                     </button>
                   </div>
                   
-                  <button type="button" class="icon-btn" id="advancedDbBtn" data-i18n-title="advancedSettings" style="width: 45px; height: 45px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--line);">
+                  <button type="button" class="icon-btn" id="advancedDbBtn" data-i18n-aria="advancedSettings" data-i18n-title="advancedSettings" style="width: 45px; height: 45px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--line);">
                     <img src="/assets/gear.svg" alt="" aria-hidden="true" style="width: 30px; height: 30px; opacity: 0.8;" />
                   </button>
                 </div>
@@ -147,16 +141,16 @@
               </div>
 
               <div class="config-group">
-                <span class="config-label" data-i18n="searchSize">Search Size</span>
-                <input id="resultCount" class="size-input" type="number" min="1" max="50" value="5" />
+                <span class="config-label" data-i18n="searchSize"></span>
+                <input id="resultCount" class="size-input" data-i18n-aria="searchSize" type="number" min="1" max="50" value="5" />
               </div>
             </div>
 
-            <button id="runQuery" class="primary-run-btn icon-btn"><img src="/assets/send.svg" alt=""></button>
+            <button id="runQuery" class="primary-run-btn icon-btn" type="button" data-i18n-aria="runQuery" data-i18n-title="runQuery"><img src="/assets/send.svg" alt=""></button>
 
           </div>
           
-          <p id="status" class="status" data-i18n="statusReady">Ready.</p>
+          <p id="status" class="status" data-i18n="statusReady"></p>
         </div>
       </section>
 
@@ -164,10 +158,10 @@
         <div class="section-head">
           <div class="results-head-left">
             <div class="thumb-mode-container toggle-label config-group">
-              <span class="config-label" data-i18n="thumbDisplay">Thumbnail display</span>
+              <span class="config-label" data-i18n="thumbDisplay"></span>
               <input type="hidden" id="resultsThumbMode" value="cp" />
 
-              <div class="thumb-mode-group" role="group" aria-label="Thumbnail display mode">
+              <div class="thumb-mode-group" role="group" data-i18n-aria="thumbDisplay">
                 <button type="button" class="thumb-mode-btn active" data-mode="cp" data-i18n-aria="thumbCp" data-i18n-title="thumbCp">
                   <img src="/assets/crease_pattern.svg" alt="" aria-hidden="true" />
                 </button>
@@ -180,7 +174,7 @@
               </div>
             </div>
           </div>
-          <span id="resultSummary" data-i18n="noQueryRun">No query run yet.</span>
+          <span id="resultSummary" data-i18n="noQueryRun"></span>
         </div>
         <div id="resultsGrid" class="results-grid"></div>
       </section>
@@ -199,13 +193,13 @@
           
           <button id="searchNeighborsBtn" class="action-pill-btn" type="button">
             <img src="/assets/search.svg" alt="" aria-hidden="true" />
-            <span data-i18n="searchNeighbors">Search for neighbors</span>
+            <span data-i18n="searchNeighbors"></span>
           </button>
 
           <a id="viewPatternLink" href="#" target="_blank" style="text-decoration: none;">
             <button id="openInViewer" class="action-pill-btn" data-i18n-aria="openInViewer" data-i18n-title="openInViewer">
               <img src="/assets/open.svg" alt="" aria-hidden="true" />
-              <span data-i18n="searchNeighbors">Open in viewer</span>
+              <span data-i18n="openInViewerShort"></span>
             </button>
           </a>
           
@@ -219,20 +213,20 @@
     <div class="modal-content settings-content">
       <button id="closeAdvancedDbModal" class="close-btn" data-i18n-aria="close">✕</button>
       <div class="modal-header">
-        <h2 data-i18n="advancedSettings">Advanced Settings</h2>
+        <h2 data-i18n="advancedSettings"></h2>
       </div>
       <div class="settings-panel">
         <div style="overflow-x: auto;">
           <table class="db-config-table" style="width: 100%; border-collapse: collapse; text-align: center; color: var(--text); margin-top: 12px;">
             <thead>
               <tr>
-                <th rowspan="2" data-i18n="topologyComplexity" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;">Topology Complexity</th>
-                <th colspan="3" data-i18n="symmetryType" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;">Symmetry Type</th>
+                <th rowspan="2" data-i18n="topologyComplexity" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;"></th>
+                <th colspan="3" data-i18n="symmetryType" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;"></th>
               </tr>
               <tr>
-                <th data-i18n="symD" title="Diagonal" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;">Diagonal</th>
-                <th data-i18n="symB" title="Book" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;">Book</th>
-                <th data-i18n="symN" title="Asymmetric" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;">None</th>
+                <th data-i18n="symD" data-i18n-title="symDiag" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;"></th>
+                <th data-i18n="symB" data-i18n-title="symBook" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;"></th>
+                <th data-i18n="symN" data-i18n-title="symAsym" style="padding: 10px; border: 1px solid var(--line-soft); background: var(--bg-surface); font-size: 0.9rem; color: var(--muted); font-weight: 600;"></th>
               </tr>
             </thead>
             <tbody>
@@ -268,7 +262,7 @@
           <input id="rerankPoolSize" class="size-input" type="number" min="5" max="500" value="50" style="width: 80px; flex-shrink: 0;" />
         </div>
         <div class="actions" style="grid-template-columns: 1fr; margin-top: 16px;">
-          <button type="button" id="doneAdvancedDbBtn" data-i18n="done">Done</button>
+          <button type="button" id="doneAdvancedDbBtn" data-i18n="done"></button>
         </div>
       </div>
     </div>

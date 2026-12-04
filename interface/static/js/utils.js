@@ -1,5 +1,5 @@
 import { state } from './state.js';
-import { Locales } from './locales.js';
+import { getDict } from './locales.js';
 
 export const THEME_STORAGE_KEY = "search225-theme-preference";
 export const DETAIL_LEFT_VIEW_KEY = "search225-detail-left-view";
