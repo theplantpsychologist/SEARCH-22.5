@@ -1,7 +1,7 @@
 import { state } from './state.js';
 import { makeSvg, renderCpSvg, renderPackingSvg, renderFoldSvg, renderGraphSvg } from './renderers.js';
 import { getMatchQuality, symmetry_abbr } from './utils.js';
-import { Locales } from './locales.js';
+import { getDict } from './locales.js';
 
 const resultsGrid = document.getElementById("resultsGrid");
 const resultSummary = document.getElementById("resultSummary");
@@ -9,8 +9,7 @@ const resultsThumbModeSelect = document.getElementById("resultsThumbMode");
 const loadingGifUrl = new URL("./../assets/robot_loading.svg", import.meta.url).href;
 
 function renderLoadingResults() {
-  const lang = localStorage.getItem('explori_lang') || 'en';
-  const dict = Locales[lang] || Locales['en'];
+  const dict = getDict();
 
   resultsGrid.replaceChildren();
 
@@ -60,8 +59,7 @@ export function renderResults() {
     // console.log(result.distance/norm*1000);
     const quality = getMatchQuality(result.distance);
     
-    const lang = localStorage.getItem('explori_lang') || 'en';
-    const dict = Locales[lang] || Locales['en'];
+    const dict = getDict();
 
     // Apply the class and the universal English key to the entire meta container
     meta.className = "result-meta match-quality";
@@ -79,8 +77,7 @@ export function renderResults() {
     resultsGrid.appendChild(card);
   });
   
-  const lang = localStorage.getItem('explori_lang') || 'en';
-  const dict = Locales[lang] || Locales['en'];
+  const dict = getDict();
   resultSummary.textContent = `${state.queryResult.results.length} ${dict.resultsLoaded}`;
 }
 

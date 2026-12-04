@@ -170,7 +170,7 @@
     <header class="top-bar">
       <div class="top-bar-left">
         <h1 id="appTitle">
-            <a href="/" style="text-decoration: none; color: inherit;" data-i18n="appTitle">ExplOri 22.5</a>
+            <a href="/" style="text-decoration: none; color: inherit;" data-i18n="appTitle"></a>
         </h1>
       </div>
       <div class="top-bar-actions">
@@ -187,11 +187,11 @@
     <div id="donateModal" class="modal-overlay hidden">
       <div class="modal-content settings-content">
         <button id="closeDonateModal" class="close-btn" data-i18n-aria="close">✕</button>
-        <div class="modal-header"><h2 data-i18n="donateTitle">Donate</h2></div>
+        <div class="modal-header"><h2 data-i18n="donateTitle"></h2></div>
         <div class="settings-panel">
-          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="donateText">This software is free to use, but costs money to host. If you find SEARCH 22.5 useful, consider supporting financially for its continued development!</p>
+          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="donateText"></p>
           <div class="actions" style="grid-template-columns: 1fr; margin-top: 16px;">
-            <a href="https://www.paypal.com/paypalme/theplantpsychologist" target="_blank"><button type="button" data-i18n="donatePayPal">Donate via PayPal</button></a>
+            <a href="https://www.paypal.com/paypalme/theplantpsychologist" target="_blank"><button type="button" data-i18n="donatePayPal"></button></a>
           </div>
         </div>
       </div>
@@ -200,11 +200,11 @@
     <div id="discordModal" class="modal-overlay hidden">
       <div class="modal-content settings-content">
         <button id="closeDiscordModal" class="close-btn" data-i18n-aria="close">✕</button>
-        <div class="modal-header"><h2 data-i18n="discordTitle">Community and development</h2></div>
+        <div class="modal-header"><h2 data-i18n="discordTitle"></h2></div>
         <div class="settings-panel">
-          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="discordText">Join our Discord server to get tech support, report bugs, and request new features.</p>
+          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="discordText"></p>
           <div class="actions" style="grid-template-columns: 1fr; margin-top: 16px;">
-            <a href="https://discord.gg/5YcGh8b9yC" target="_blank"><button type="button" data-i18n="discordJoin">Join the community</button></a>
+            <a href="https://discord.gg/5YcGh8b9yC" target="_blank"><button type="button" data-i18n="discordJoin"></button></a>
           </div>
         </div>
       </div>
@@ -213,15 +213,9 @@
     <div id="languageModal" class="modal-overlay hidden">
       <div class="modal-content settings-content">
         <button id="closeLanguageModal" class="close-btn" data-i18n-aria="close">✕</button>
-        <div class="modal-header"><h2 data-i18n="languageTitle">Select Language</h2></div>
+        <div class="modal-header"><h2 data-i18n="languageTitle"></h2></div>
         <div class="settings-panel">
-          <div class="language-grid">
-            <button type="button" class="lang-btn" data-lang="en">🇺🇸 English</button>
-            <button type="button" class="lang-btn secondary" data-lang="es">🇪🇸 Español</button>
-            <button type="button" class="lang-btn secondary" data-lang="ja">🇯🇵 日本語</button>
-            <button type="button" class="lang-btn secondary" data-lang="zh">🇨🇳 中文</button>
-            <button type="button" class="lang-btn secondary" data-lang="nl">🇳🇱 Nederlands</button>
-          </div>
+          <div class="language-grid"></div>
         </div>
       </div>
     </div>
@@ -229,20 +223,20 @@
     <div id="shareModal" class="modal-overlay hidden">
       <div class="modal-content settings-content">
         <button id="closeShareModal" class="close-btn" data-i18n-aria="close">✕</button>
-        <div class="modal-header"><h2 data-i18n="shareTitle">Share</h2></div>
+        <div class="modal-header"><h2 data-i18n="shareTitle"></h2></div>
         <div class="settings-panel">
-          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="shareText">Share this pattern with others!</p>
+          <p class="modal-meta" style="text-align: left; max-width: none;" data-i18n="shareText"></p>
           
           <div style="display: flex; gap: 8px; margin-top: 16px; align-items: stretch;">
-            <input type="text" id="shareUrlInput" readonly 
+            <input type="text" id="shareUrlInput" readonly data-i18n-aria="shareTitle" 
                   style="flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-surface); color: var(--text); font-family: monospace; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
             
-            <button type="button" id="copyLinkBtn" class="icon-btn" style="width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; background: var(--bg-panel); border: 1px solid var(--line);" data-i18n-aria="copyLink">
-              <img src="/assets/copy.svg" alt="Copy" style="width: 20px; height: 20px; opacity: 0.8;">
+            <button type="button" id="copyLinkBtn" class="icon-btn" style="width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; background: var(--bg-panel); border: 1px solid var(--line);" data-i18n-aria="copyLink" data-i18n-title="copyLink">
+              <img src="/assets/copy.svg" alt="" style="width: 20px; height: 20px; opacity: 0.8;">
             </button>
           </div>
           
-          <p id="copyFeedback" class="status" style="opacity: 0; transition: opacity 0.2s ease; margin: 4px 0 0 4px; color: var(--cp-v);" data-i18n="copiedToClipboard">Copied to clipboard!</p>
+          <p id="copyFeedback" class="status" style="opacity: 0; transition: opacity 0.2s ease; margin: 4px 0 0 4px; color: var(--cp-v);" data-i18n="copiedToClipboard"></p>
           
         </div>
       </div>
@@ -252,7 +246,7 @@
       
       <div class="view-header-bar">
         <div class="view-title-group">
-          <h2 id="viewTitle" data-i18n="loadingPattern">Loading Pattern...</h2>
+          <h2 id="viewTitle"></h2>
           <button id="sharebtn" class="icon-btn action-icon" type="button" data-i18n-aria="shareTitle" data-i18n-title="shareTitle"><img src="/assets/share.svg" alt="" aria-hidden="true" /></button>
         </div>
 
@@ -261,18 +255,18 @@
             type="text"
             id="idSearchInput"
             class="id-search-input"
-            placeholder="Pattern ID (e.g. 4d123)"
+            data-i18n-placeholder="idSearchPlaceholder"
             autocomplete="off"
-            aria-label="Search by Pattern ID"
+            data-i18n-aria="idSearchLabel"
           />
-          <button id="idSearchBtn" class="icon-btn action-icon" type="submit" aria-label="Go to Pattern ID" title="Go to Pattern ID">
+          <button id="idSearchBtn" class="icon-btn action-icon" type="submit" data-i18n-aria="idSearchGo" data-i18n-title="idSearchGo">
             <img src="/assets/search.svg" alt="" aria-hidden="true" />
           </button>
         </form>
       </div>
 
       <div class="panel">
-        <h3 class="panel-header" data-i18n="panelCpRefs">Crease Pattern & References</h3>
+        <h3 class="panel-header" data-i18n="panelCpRefs"></h3>
         <div class="composite-workspace">
           <div class="canvas-wrapper" id="target-cp"></div>
           <div class="refs-workspace" id="refsWorkspace">
@@ -281,7 +275,7 @@
       </div>
 
       <div class="panel">
-        <h3 class="panel-header" data-i18n="panelPackingTree">Packing & Tree</h3>
+        <h3 class="panel-header" data-i18n="panelPackingTree"></h3>
         <div class="composite-workspace">
           <div class="canvas-wrapper" id="target-packing"></div>
           <div class="canvas-wrapper" id="target-tree" style="cursor: grab;">
@@ -293,26 +287,26 @@
 
       <div class="dash-row dash-row-3col">
         <div class="panel">
-          <h3 class="panel-header">Folded State</h3>
+          <h3 class="panel-header" data-i18n="panelFoldedState"></h3>
           <div id="target-fold" style="min-height: 150px; color: var(--text-color); display:flex; align-items:center; justify-content:center;"></div>
         </div>
         <div class="panel">
-          <h3 class="panel-header">Embedding signature</h3>
+          <h3 class="panel-header" data-i18n="panelEmbedding"></h3>
           <div id="target-heat" style="min-height: 150px; color: var(--text-color); display:flex; align-items:center; justify-content:center;"></div>
         </div>
         <div class="panel">
-          <h3 class="panel-header">Topology</h3>
+          <h3 class="panel-header" data-i18n="panelTopology"></h3>
           <div id="target-topology" style="min-height: 150px; color: var(--text-color); display:flex; align-items:center; justify-content:center;"></div>
         </div>
         <div class="panel">
-          <h3 class="panel-header">Exact Tiling</h3>
+          <h3 class="panel-header" data-i18n="panelExactTiling"></h3>
           <div id="target-tiling" style="min-height: 150px; color: var(--text-color); display:flex; align-items:center; justify-content:center;"></div>
         </div>
       </div>
 
       <div class="action-row">
-        <button id="exportFoldBtn" type="button" class="secondary" data-i18n="exportFold">Export crease pattern as .FOLD</button>
-        <button id="exportDebugBtn" type="button" class="secondary" data-i18n="exportJson">Export all details as JSON</button>
+        <button id="exportFoldBtn" type="button" class="secondary" data-i18n="exportFold"></button>
+        <button id="exportDebugBtn" type="button" class="secondary" data-i18n="exportJson"></button>
       </div>
 
     </main>

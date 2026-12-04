@@ -4,7 +4,7 @@ import * as TreeActions from './js/treeActions.js';
 import * as Results from './js/results.js';
 import * as Detail from './js/detail.js';
 import * as Utils from './js/utils.js';
-import { Locales } from './js/locales.js';
+import { getDict, initI18n } from './js/locales.js';
 
 // ==========================================
 // 1. Theme & Initialization
@@ -14,40 +14,17 @@ Utils.syncDetailViewPreferences();
 Editor.renderEditor();
 
 // ==========================================
-// 2. i18n Dictionary Setup
+// 2. i18n
 // ==========================================
-let currentLang = localStorage.getItem('explori_lang') || 'en';
-
-export function applyLanguage(lang) {
-  if (!Locales[lang] || Object.keys(Locales[lang]).length === 0) {
-    console.warn(`[i18n] Language '${lang}' is empty or missing. Falling back to English.`);
-    lang = 'en'; 
+initI18n();
+// Re-render dynamic content that was built with the previous language
+document.addEventListener('explori:languagechange', () => {
+  if (state.queryResult || state.isQueryLoading) Results.renderResults();
+  const detailModalEl = document.getElementById("detailModal");
+  if (detailModalEl && !detailModalEl.classList.contains("hidden") && state.currentDetailResult) {
+    Detail.renderDetail(state.currentDetailResult, state.currentDetailIndex);
   }
-  
-  currentLang = lang;
-  localStorage.setItem('explori_lang', lang);
-  const dict = Locales[lang];
-
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    if (dict[el.getAttribute('data-i18n')]) el.textContent = dict[el.getAttribute('data-i18n')];
-  });
-  document.querySelectorAll('[data-i18n-title]').forEach(el => {
-    if (dict[el.getAttribute('data-i18n-title')]) el.title = dict[el.getAttribute('data-i18n-title')];
-  });
-  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
-    if (dict[el.getAttribute('data-i18n-aria')]) el.setAttribute('aria-label', dict[el.getAttribute('data-i18n-aria')]);
-  });
-  
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.toggle('secondary', btn.getAttribute('data-lang') !== lang);
-  });
-
-  const langSelect = document.getElementById('languageSelect');
-  if (langSelect) langSelect.value = lang;
-  document.documentElement.lang = lang;
-}
-
-applyLanguage(currentLang);
+});
 
 // ==========================================
 // 3. Core Logic & Queries
@@ -69,7 +46,7 @@ function selectedDbConfigs() {
 }
 
 async function runQuery() {
-  const dict = Locales[currentLang] || Locales['en'];
+  const dict = getDict();
 
   try {
     const tree = Editor.serializeTree();
@@ -254,12 +231,6 @@ bind("themeToggleBtn", "click", () => {
   Utils.applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
 });
 
-document.querySelectorAll('.lang-btn').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    applyLanguage(e.currentTarget.getAttribute('data-lang'));
-    document.getElementById('languageModal')?.classList.add('hidden');
-  });
-});
 
 // UI Toggles
 const resultsThumbInput = document.getElementById("resultsThumbMode");

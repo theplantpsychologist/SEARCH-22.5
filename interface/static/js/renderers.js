@@ -1,4 +1,4 @@
-import { Locales } from './locales.js';
+import { getDict } from './locales.js';
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function makeSvg(tag, attrs = {}) {
@@ -364,8 +364,7 @@ export function renderHeatSvg(svg, heat, {width = 300, height = 300} = {}) {
     }
   });
 
-  const lang = localStorage.getItem('explori_lang') || 'en';
-  const dict = Locales[lang] || Locales['en'];
+  const dict = getDict();
 
   // --- Axis Labels ---
   // Positioned strictly below the numbers

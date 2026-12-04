@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "interface",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd .. && .venv/bin/python -m interface.server"],
+      "port": 8000
+    }
+  ]
+}

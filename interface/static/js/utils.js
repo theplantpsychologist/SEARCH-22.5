@@ -1,5 +1,5 @@
 import { state } from './state.js';
-import { Locales } from './locales.js';
+import { getDict } from './locales.js';
 
 export const THEME_STORAGE_KEY = "search225-theme-preference";
 export const DETAIL_LEFT_VIEW_KEY = "search225-detail-left-view";
@@ -50,8 +50,7 @@ export function setStatus(message, isError = false) {
 export const symmetry_abbr = { "diag":"d", "book":"b", "none":"n" };
 
 export function getMatchQuality(distance) {
-  const lang = localStorage.getItem('explori_lang') || 'en';
-  const dict = Locales[lang] || Locales['en'];
+  const dict = getDict();
   // console.log(distance * 1000);
   if (distance < 0.005) return { key: "Great", label: dict.qualityGreat };
   if (distance < 0.01) return { key: "Good", label: dict.qualityGood };

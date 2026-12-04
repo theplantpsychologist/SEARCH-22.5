@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { makeSvg, renderCpSvg, renderPackingSvg, renderFoldSvg, renderGraphSvg } from './renderers.js';
 import { persistDetailView, getMatchQuality, symmetry_abbr } from './utils.js';
 import { registerDetailRenderer } from './results.js';
-import { Locales } from './locales.js';
+import { getDict } from './locales.js';
 
 const detailModal = document.getElementById("detailModal");
 const modalGrid = document.getElementById("modalGrid");
@@ -76,8 +76,7 @@ function buildDetailPane({ side, activeValue, options, renderActive }) {
 }
 
 export function renderDetail(result, index) {
-  const lang = localStorage.getItem('explori_lang') || 'en';
-  const dict = Locales[lang] || Locales['en'];
+  const dict = getDict();
 
   state.currentDetailResult = result;
   state.currentDetailIndex = index;

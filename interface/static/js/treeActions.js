@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import * as Editor from './editor.js';
 import { setStatus } from './utils.js';
+import { getDict } from './locales.js';
 
 export function deleteSelectedNode() {
   if (state.selectedNode === null) return false;
@@ -8,11 +9,11 @@ export function deleteSelectedNode() {
   const target = state.selectedNode;
   const incidentEdges = state.edges.filter((edge) => edge.u === target || edge.v === target);
   if (incidentEdges.length==0){
-    setStatus("Cannot delete the last vertex",true);
+    setStatus(getDict().errDeleteLastVertex, true);
     return false
   }
   if (incidentEdges.length > 2) {
-    setStatus("Cannot delete a vertex with more than 2 connections", true);
+    setStatus(getDict().errDeleteHighDegree, true);
     return false;
   }
 

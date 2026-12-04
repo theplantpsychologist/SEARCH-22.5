@@ -1,5 +1,5 @@
 import * as Utils from './js/utils.js';
-import { Locales } from './js/locales.js';
+import { getDict, initI18n } from './js/locales.js';
 import { makeSvg, renderCpSvg, renderPackingSvg, renderFoldSvg, renderGraphSvg, renderHeatSvg, transformX, transformY, fitScale } from './js/renderers.js';
 import { renderReferenceWorkspace } from './js/refs.js';
 
@@ -18,70 +18,21 @@ const languageModal = document.getElementById("languageModal");
 const shareModal = document.getElementById("shareModal");
 
 // ==========================================
-// i18n Dictionary Setup
+// i18n
 // ==========================================
-let currentLang = localStorage.getItem('explori_lang') || 'en';
+initI18n();
 
-const langButtons = document.querySelectorAll('.lang-btn');
-if (langButtons.length > 0) {
-  langButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const selectedLang = e.currentTarget.getAttribute('data-lang');
-      applyLanguage(selectedLang);
-      document.getElementById('languageModal').classList.add('hidden');
-    });
-  });
-}
-export function applyLanguage(lang) {
-  console.log("changing language")
-  // Check if the language exists AND actually has translations inside it
-  if (!Locales[lang] || Object.keys(Locales[lang]).length === 0) {
-    console.warn(`[i18n] Language '${lang}' is empty or missing. Falling back to English.`);
-    lang = 'en'; 
-  }
-  
-  currentLang = lang;
-  localStorage.setItem('explori_lang', lang);
-
-  const dict = Locales[lang];
-
-  // 1. Update standard text content
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (dict[key]) el.textContent = dict[key];
-  });
-
-  // 2. Update tooltip titles
-  document.querySelectorAll('[data-i18n-title]').forEach(el => {
-    const key = el.getAttribute('data-i18n-title');
-    if (dict[key]) el.title = dict[key];
-  });
-
-  // 3. Update screen reader aria-labels
-  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
-    const key = el.getAttribute('data-i18n-aria');
-    if (dict[key]) el.setAttribute('aria-label', dict[key]);
-  });
-  
-  // 4. NEW: Visually update the buttons in the Language Modal
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    if (btn.getAttribute('data-lang') === lang) {
-      btn.classList.remove('secondary'); // Highlight the active language
-    } else {
-      btn.classList.add('secondary');    // Dim the inactive languages
-    }
-  });
-
-  // 5. NEW: Sync the dropdown in the Settings Modal
-  const langSelect = document.getElementById('languageSelect');
-  if (langSelect) {
-    langSelect.value = lang;
-  }
-  
-  // Update HTML lang attribute
-  document.documentElement.lang = lang;
-}
-applyLanguage(currentLang);
+// Page text built in JS is stored as a render function so it can be redrawn
+// in the new language when the user switches.
+let renderTitle = null;
+let renderRefs = null;
+function setTitle(fn) { renderTitle = fn; fn(getDict()); }
+function setRefs(fn) { renderRefs = fn; fn(getDict()); }
+document.addEventListener('explori:languagechange', () => {
+  const dict = getDict();
+  renderTitle?.(dict);
+  renderRefs?.(dict);
+});
 
 function setupModal(openBtn, modalEl, closeBtnId) {
   if (!openBtn || !modalEl) return;
@@ -463,19 +414,15 @@ function setupInteractiveSvg(svg, name, result) {
 
             // Threshold in SVG pixels (e.g., 30 pixels on a SVGSIZExSVGSIZE canvas)
             const CLICK_THRESHOLD_SVG = 30; 
-            const lang = localStorage.getItem('explori_lang') || 'en';
-            const dict = Locales[lang] || Locales['en'];
-            
             if (minDistance <= CLICK_THRESHOLD_SVG) {
                 const targetXY = cartesianVertices[closestIndex];
                 const ancestry = result.refs ? result.refs[closestIndex] : null;
 
                 if (ancestry && ancestry.length > 0) {
-                    renderReferenceWorkspace(ancestry, targetXY);
+                    setRefs(() => renderReferenceWorkspace(ancestry, targetXY));
                     highlightCpReference(svg, targetXY, ancestry, cartesianVertices);
                 } else {
-                    const workspace = document.getElementById("refsWorkspace");
-                    if (workspace) workspace.innerHTML = `<p>${dict.noRefsFound}</p>`;
+                    setRefs(showNoRefs);
                     highlightCpReference(svg, targetXY, null, cartesianVertices);
                 }
             } else {
@@ -484,11 +431,13 @@ function setupInteractiveSvg(svg, name, result) {
                 if (layer) layer.remove();
 
                 // 2. Clear the reference area and show the placeholder text
-                const workspace = document.getElementById("refsWorkspace");
-                if (workspace) {
-                    workspace.style.display = "block"; // Reset from flex layout to block for text
-                    workspace.innerHTML = `<p style='color: var(--text-muted, #738090); margin-top: 1rem;'>${dict.clickReference}</p>`;
-                }
+                setRefs((dict) => {
+                    const workspace = document.getElementById("refsWorkspace");
+                    if (workspace) {
+                        workspace.style.display = "block"; // Reset from flex layout to block for text
+                        workspace.innerHTML = `<p style='color: var(--text-muted, #738090); margin-top: 1rem;'>${dict.clickReference}</p>`;
+                    }
+                });
             }
         }
 
@@ -530,13 +479,17 @@ function setupInteractiveSvg(svg, name, result) {
         }
     });
 }
+function showNoRefs(dict) {
+    const workspace = document.getElementById("refsWorkspace");
+    if (workspace) workspace.innerHTML = `<p>${dict.noRefsFound}</p>`;
+}
+
 // --- View Logic ---
 async function initView() {
     Utils.applyTheme(Utils.readStoredThemePreference() || 'system', false);
 
     // Fetch dictionary for current language
-    const lang = localStorage.getItem('explori_lang') || 'en';
-    const dict = Locales[lang] || Locales['en'];
+    const dict = getDict();
 
     const urlParams = new URLSearchParams(window.location.search);
     const fullId = urlParams.get('id') || '';
@@ -546,8 +499,7 @@ async function initView() {
     // Reset title styling and text
     if (titleEl) {
         titleEl.style.color = ''; 
-        // Note: loadingPattern should already be in your dict from the previous step
-        titleEl.textContent = dict.loadingPattern || "Loading Pattern..."; 
+        setTitle((d) => { titleEl.textContent = d.loadingPattern; });
     }
 
     // Hide all layout panels AND export buttons completely so the page is empty
@@ -575,9 +527,10 @@ async function initView() {
     //     window.location.search = `?id=5d${randomId}`;
     // });
 
-    const showError = (msg) => {
+    // msgFn: (dict) => translated message
+    const showError = (msgFn) => {
         if (titleEl) {
-            titleEl.textContent = msg;
+            setTitle((d) => { titleEl.textContent = msgFn(d); });
             titleEl.style.color = 'var(--danger, #ff6b8a)';
         }
         
@@ -593,7 +546,7 @@ async function initView() {
     // 1. Strict Parsing: Checks for [1 digit N][n, b, or d][1+ digit ID]
     const match = fullId.match(/^(\d)([nbd])(\d+)$/i);
     if (!match) {
-        showError(dict.errInvalidId);
+        showError((d) => d.errInvalidId);
         return;
     }
 
@@ -607,17 +560,16 @@ async function initView() {
 
     try {
         const response = await fetch(`/api/fetch_tiling?id=${tilingId}&N=${N}&sym=${sym}`);
-        if (!response.ok) throw new Error(dict.errNotFound);
+        if (!response.ok) throw Object.assign(new Error(dict.errNotFound), { i18nKey: 'errNotFound' });
         
         const data = await response.json();
         const result = data.results && data.results[0];
         
-        if (!result || !result.cp) throw new Error(dict.errCorrupted);
+        if (!result || !result.cp) throw Object.assign(new Error(dict.errCorrupted), { i18nKey: 'errCorrupted' });
 
         // Format a nice title
         if (titleEl) {
-            const symTitle = sym.charAt(0).toUpperCase() + sym.slice(1);
-            titleEl.textContent = `${dict.patternTitlePrefix} ${N}${symChar}${tilingId}`;
+            setTitle((d) => { titleEl.textContent = `${d.patternTitlePrefix} ${N}${symChar}${tilingId}`; });
         }
         // Remove loading spinner and reveal containers and export buttons
         const spinner = document.getElementById('loadingSpinner');
@@ -694,18 +646,17 @@ async function initView() {
 
         // --- Render the chosen reference ---
         if (bestIdx !== -1) {
-            renderReferenceWorkspace(result.refs[bestIdx], cartesianVertices[bestIdx]);
+            setRefs(() => renderReferenceWorkspace(result.refs[bestIdx], cartesianVertices[bestIdx]));
             if (cpSvg) highlightCpReference(cpSvg, cartesianVertices[bestIdx], result.refs[bestIdx], cartesianVertices);
         } else if (cartesianVertices.length > 0) {
             // Fallback: If no complex vertices exist, load the first available
             const fallbackIdx = Object.keys(result.refs || {})[0] || 0;
             const fallbackAncestry = result.refs ? result.refs[fallbackIdx] : [];
             
-            renderReferenceWorkspace(fallbackAncestry, cartesianVertices[fallbackIdx]);
+            setRefs(() => renderReferenceWorkspace(fallbackAncestry, cartesianVertices[fallbackIdx]));
             if (cpSvg) highlightCpReference(cpSvg, cartesianVertices[fallbackIdx], fallbackAncestry, cartesianVertices);
         } else {
-            const workspace = document.getElementById("refsWorkspace");
-            if (workspace) workspace.innerHTML = `<p>${dict.noRefsFound}</p>`;
+            setRefs(showNoRefs);
         }
         
         // mainEl.appendChild(luckyBtn);
@@ -713,7 +664,7 @@ async function initView() {
     } catch (err) {
         // Strip the native JS "Error: " if the throw already included our translated message
         const rawMsg = err.message.replace(/^Error:\s*/, '');
-        showError(`${dict.errorPrefix} ${rawMsg}`);
+        showError((d) => `${d.errorPrefix} ${err.i18nKey ? d[err.i18nKey] : rawMsg}`);
     }
 }
 

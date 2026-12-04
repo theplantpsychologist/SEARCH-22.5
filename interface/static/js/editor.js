@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { makeSvg, computeRadialTreeLayout } from './renderers.js';
 import { setStatus } from './utils.js';
 import { isMobileLayout } from './layout.js';
-import { Locales } from './locales.js';
+import { getDict } from './locales.js';
 import * as Utils from './utils.js'
 
 const editorSvg = document.getElementById("editorSvg");
@@ -322,7 +322,7 @@ export function resetTree() {
   state.isPanning = false;
   state.backgroundGesture = null;
   renderEditor();
-  setStatus("Tree reset.");
+  setStatus(getDict().treeReset);
 }
 export function generateRandomTree() {
   console.log("generating random tree")
@@ -439,11 +439,10 @@ export function generateRandomTree() {
   renderEditor();
   
   const finalLeaves = getLeafCount();
-  const lang = localStorage.getItem('explori_lang') || 'en';
-  const dict = Locales[lang] || Locales['en'];
+  const dict = getDict();
   
   if (finalLeaves < targetLeaves) {
-    Utils.setStatus(`Stopped at ${finalLeaves} leaf nodes (canvas got too crowded).`);
+    Utils.setStatus(`${dict.treeGenCrowded1}${finalLeaves}${dict.treeGenCrowded2}`);
   } else {
     Utils.setStatus(`${dict.treeGen1}${finalLeaves}${dict.treeGen2}`);
   }
@@ -479,14 +478,14 @@ export function downloadTree() {
   document.body.appendChild(downloadAnchorNode); // Required for Firefox
   downloadAnchorNode.click();
   downloadAnchorNode.remove();
-  setStatus("Tree downloaded successfully.");
+  setStatus(getDict().treeDownloaded);
 }
 
 export function loadTreeState(jsonString, isHistoryAction = false) {
   try {
     if(!isHistoryAction) History.saveState();
     const parsed = JSON.parse(jsonString);
-    if (!parsed.nodes || !parsed.edges) throw new Error("Invalid tree format.");
+    if (!parsed.nodes || !parsed.edges) throw new Error(getDict().errInvalidTreeFormat);
 
     state.nodes = {};
     let maxId = 0;
@@ -507,9 +506,9 @@ export function loadTreeState(jsonString, isHistoryAction = false) {
     state.backgroundGesture = null;
 
     renderEditor();
-    setStatus("Tree loaded successfully.");
+    setStatus(getDict().treeLoaded);
   } catch (err) {
-    setStatus("Failed to load tree: " + err.message, true);
+    setStatus(getDict().treeLoadFailed + err.message, true);
   }
 }
 
@@ -574,5 +573,5 @@ export function loadTreeFromResult(tree) {
   // Load it up as if the user uploaded a JSON file
   const finalJson = JSON.stringify({ nodes: graphToLayout.nodes, edges: newEdges });
   loadTreeState(finalJson, true); // true = bypasses the redundant history save inside loadTreeState
-  setStatus("Loaded neighbor tree into editor.");
+  setStatus(getDict().neighborLoaded);
 }

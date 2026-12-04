@@ -1,4 +1,4 @@
-import { Locales } from './locales.js';
+import { getDict } from './locales.js';
 
 
 /**
@@ -117,8 +117,7 @@ function processAncestry(ancestryArray) {
 
 // 3. Translates the Python _instruction function
 function getInstructionText(fn, refs) {
-    const lang = localStorage.getItem('explori_lang') || 'en';
-    const dict = Locales[lang] || Locales['en'];
+    const dict = getDict();
 
     if (!fn || fn === "target") return dict.instrTarget;
     if (fn === "vertex_pair") return dict.instrVertexPair;
