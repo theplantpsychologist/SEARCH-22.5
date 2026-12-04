@@ -254,14 +254,18 @@
                 <td style="padding: 10px; border: 1px solid var(--line-soft);"><input type="checkbox" class="db-cb" data-n="4" data-sym="book" style="width: 18px; height: 18px; accent-color: var(--cp-v); cursor: pointer;" checked></td>
                 <td style="padding: 10px; border: 1px solid var(--line-soft);"><input type="checkbox" class="db-cb" data-n="4" data-sym="none" style="width: 18px; height: 18px; accent-color: var(--cp-v); cursor: pointer;" checked></td>
               </tr>
-              <!-- <tr>
-                <td style="padding: 10px; border: 1px solid var(--line-soft);">5</td>
-                <td style="padding: 10px; border: 1px solid var(--line-soft);"><input type="checkbox" class="db-cb" data-n="5" data-sym="diag" style="width: 18px; height: 18px; accent-color: var(--cp-v); cursor: pointer;" checked></td>
-                <td style="padding: 10px; border: 1px solid var(--line-soft);"><input type="checkbox" class="db-cb" data-n="5" data-sym="book" style="width: 18px; height: 18px; accent-color: var(--cp-v); cursor: pointer;" checked></td>
-                <td style="padding: 10px; border: 1px solid var(--line-soft);"><input type="checkbox" class="db-cb" data-n="5" data-sym="none" style="width: 18px; height: 18px; accent-color: var(--cp-v); cursor: pointer;" checked></td>
-              </tr> -->
+              
             </tbody>
           </table>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft);">
+          <div style="text-align: left;">
+            <label for="rerankPoolSize" class="config-label" data-i18n="rerankPoolSize" style="display: block;">CWKS Rerank Pool Size</label>
+            <span style="font-size: 0.8rem; color: var(--muted);" data-i18n="rerankPoolHint">
+              Top CWKS hits pooled before sorting by match score (set equal to Search Size to disable reranking).
+            </span>
+          </div>
+          <input id="rerankPoolSize" class="size-input" type="number" min="5" max="500" value="50" style="width: 80px; flex-shrink: 0;" />
         </div>
         <div class="actions" style="grid-template-columns: 1fr; margin-top: 16px;">
           <button type="button" id="doneAdvancedDbBtn" data-i18n="done">Done</button>

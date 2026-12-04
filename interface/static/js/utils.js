@@ -49,15 +49,19 @@ export function setStatus(message, isError = false) {
 
 export const symmetry_abbr = { "diag":"d", "book":"b", "none":"n" };
 
-export function getMatchQuality(distance) {
+
+export function getMatchQuality(score) {
+  // const safeDist = Math.max(distance, 1e-6);
+  // const safeQ = Math.max(qEdges, 1);
+  // const safeDb = Math.max(dbEdges, 1);
+  // const score = Math.log10(safeDist) + 1.85 * Math.abs(Math.log(safeDb / safeQ));
   const lang = localStorage.getItem('explori_lang') || 'en';
   const dict = Locales[lang] || Locales['en'];
-  // console.log(distance * 1000);
-  if (distance < 0.005) return { key: "Great", label: dict.qualityGreat };
-  if (distance < 0.01) return { key: "Good", label: dict.qualityGood };
-  if (distance < 0.02) return { key: "Acceptable", label: dict.qualityAcceptable };
-  if (distance < 0.05) return { key: "Poor", label: dict.qualityPoor };
-  return { key: "Terrible", label: dict.qualityTerrible };
+  if (score < -3.04) return { key: "Great", label: dict.qualityGreat };
+  if (score < -2.00) return { key: "Good", label: dict.qualityGood };
+  if (score < -0.82) return { key: "Acceptable", label: dict.qualityAcceptable };
+  if (score < -0.49) return { key: "Terrible", label: dict.qualityTerrible };
+  return "Terrible";
 }
 
 export function exportFold(cp) {

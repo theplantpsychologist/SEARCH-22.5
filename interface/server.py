@@ -202,6 +202,7 @@ def build_response_bundle(query_tree: nx.Graph, results: list[dict[str, Any]], d
             {
                 "rank": res.get("rank"),
                 "distance": float(res.get("distance", 0.0)),
+                "score": float(res.get("score", 0.0)),
                 "N": res.get("N"),
                 "symmetry": res.get("symmetry"),
                 "topology_id": res.get("topology_id"),

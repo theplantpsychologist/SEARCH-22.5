@@ -9,6 +9,7 @@ weighting of the eigenvalues without permanent DB mutation.
 import os
 import math
 import pickle
+import time
 import numpy as np
 import networkx as nx
 import random
@@ -31,107 +32,150 @@ from database.tilings.faiss_cache import compute_wks_signature, E_SWEEP
 # FEDERATED QUERY FUNCTION
 # =============================================================================
 
-import time
+EDGE_RATIO_WEIGHT = 1.85
 
-def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')], n=5):
+
+def simplified_edge_count(tree: nx.Graph) -> int:
+    """Edge count after collapsing degree-2 vertices (exact for trees, O(|V|))."""
+    deg2 = sum(1 for _, d in tree.degree() if d == 2)
+    return max(1, tree.number_of_edges() - deg2)
+
+
+def compute_match_score(cwks_dist: float, q_edges: int, db_edges: int) -> float:
+    """Composite match quality score (lower is better)."""
+    safe_dist = max(float(cwks_dist), 1e-6)
+    safe_q = max(int(q_edges), 1)
+    safe_db = max(int(db_edges), 1)
+    return math.log10(safe_dist) + EDGE_RATIO_WEIGHT * abs(math.log(safe_db / safe_q))
+def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')], n=5, pool_size=50):
     """
-    Lightning fast federated search using cached raw CWKS signatures.
-    Dynamically connects to SQLite and filters for CP uniqueness.
+    Federated CWKS FAISS search with optional edge-ratio score reranking.
+    If pool_size <= n, preserves pure CWKS distance ordering and only attaches `score`.
     """
+    n = max(1, int(n))
+    pool_size = max(n, int(pool_size) if pool_size is not None else 50)
+    q_edges = simplified_edge_count(query_tree)
+
     raw_query_eig = extract_eigenvalues(query_tree, eig_count=EIG_COUNT, resolution=RESOLUTION)
     base_hkt = compute_wks_signature(raw_query_eig).astype('float32')
     base_hkt_2d = np.array([base_hkt])
 
     all_raw_hits = []
-    search_buffer = n * 10 
-    print(f"\nFederated Search across {len(db_configs)} databases...")
-    
+    search_buffer = max(pool_size, n * 10)
+    print(f"\nFederated Search across {len(db_configs)} databases (n={n}, pool_size={pool_size})...")
+
     for N, sym in db_configs:
         prefix = f"database/tilings/faiss_cache/db_{N}_{sym}"
         try:
             with open(f"{prefix}_data.pkl", 'rb') as f:
                 cache_data = pickle.load(f)
-                
+
             faiss_map = cache_data['faiss_map']
-            
             index = faiss.read_index(f"{prefix}_l2.index")
             if index.ntotal == 0:
                 continue
 
-            D, I = index.search(base_hkt_2d, search_buffer)
-            
+            D, I = index.search(base_hkt_2d, min(search_buffer, index.ntotal))
             for dist, idx in zip(D[0], I[0]):
                 if idx != -1:
                     all_raw_hits.append({
                         'distance': float(dist),
                         'tiling_id': faiss_map[int(idx)],
                         'N': N,
-                        'symmetry': sym
+                        'symmetry': sym,
+                        'score': None,
                     })
         except Exception as e:
             print(f"Warning: Failed to search FAISS cache for DB {N}_{sym}. Error: {e}")
 
     all_raw_hits.sort(key=lambda x: x['distance'])
-    print("Filtering top hits for unique Crease Patterns...")
+
+    active_sessions = {}
+
+    def get_session(N, sym):
+        if (N, sym) not in active_sessions:
+            db_uri = f'sqlite:///database/tilings/storage/tilings_{N}_{sym}.db'
+            engine = create_engine(db_uri)
+            active_sessions[(N, sym)] = sessionmaker(bind=engine)()
+        return active_sessions[(N, sym)]
+
     results = []
-    
-    # Two-tier deduplication sets
     seen_fast_hashes = set()
     seen_canonical_cps = set()
-    
-    active_sessions = {}
-    
+
     preprocess = 0
     add_hinges_time = 0
     fold_time = 0
     tree_time = 0
     packing_time = 0
+
     try:
-        for hit in all_raw_hits:
+        # Pool & rerank top `pool_size` CWKS candidates using only stored trees (no CP/fold work)
+        if pool_size > n and len(all_raw_hits) > 1:
+            pool_hits = all_raw_hits[:pool_size]
+            fallback_hits = all_raw_hits[pool_size:]
+
+            by_db = {}
+            for hit in pool_hits:
+                by_db.setdefault((hit['N'], hit['symmetry']), []).append(hit)
+
+            for (N, sym), db_hits in by_db.items():
+                session = get_session(N, sym)
+                ids = [h['tiling_id'] for h in db_hits]
+                emb_rows = session.query(Tiling.id, Tiling.embedding).filter(Tiling.id.in_(ids)).all()
+                emb_map = dict(emb_rows)
+
+                for h in db_hits:
+                    emb_bytes = emb_map.get(h['tiling_id'])
+                    if emb_bytes is not None:
+                        db_tree = pickle.loads(emb_bytes)
+                        db_edges = simplified_edge_count(db_tree)
+                        h['score'] = compute_match_score(h['distance'], q_edges, db_edges)
+                    else:
+                        h['score'] = float('inf')
+
+            pool_hits.sort(key=lambda x: x['score'])
+            ordered_hits = pool_hits + fallback_hits
+        else:
+            ordered_hits = all_raw_hits
+
+        print("Filtering top hits for unique Crease Patterns...")
+        for hit in ordered_hits:
             t0 = time.time()
             if len(results) >= n:
                 break
-                
+
             N, sym = hit['N'], hit['symmetry']
             t_id = hit['tiling_id']
-            
-            if (N, sym) not in active_sessions:
-                db_uri = f'sqlite:///database/tilings/storage/tilings_{N}_{sym}.db'
-                engine = create_engine(db_uri)
-                active_sessions[(N, sym)] = sessionmaker(bind=engine)()
-            session = active_sessions[(N, sym)]
-            
+            session = get_session(N, sym)
+
             tiling = session.query(Tiling).filter_by(id=t_id).first()
             if not tiling:
                 continue
             topo = session.query(Topology).filter_by(id=tiling.topology_id).first()
             blob = pickle.loads(tiling.tiling_blob)
             loaded_G, loaded_pos, loaded_faces = load_frozen_blob(blob)
-            
+
             # TIER 1: Fast Algebraic Deduplication (Intra-DB)
-            # Added N to the hash to ensure safe cross-DB comparisons
             fast_hash = (N, topo.binary_state, frozenset(loaded_pos.items()))
             if fast_hash in seen_fast_hashes:
                 continue
             seen_fast_hashes.add(fast_hash)
-            
-            # Only build the base CP if it passes the fast check
+
             G_raw = nx.Graph()
             G_raw.add_edges_from(decompress_edges(topo.binary_state, N))
             nx.set_node_attributes(G_raw, {node: node for node in G_raw.nodes()}, 'pos')
             cp = build_crease_pattern(loaded_G, loaded_pos, loaded_faces, N=N)
-            
+
             # TIER 2: Slow Geometric Deduplication (Inter-DB)
             canonical_tuple = canonicalize(cp)
             if canonical_tuple in seen_canonical_cps:
                 continue
             seen_canonical_cps.add(canonical_tuple)
-            
+
             t1 = time.time()
             preprocess += (t1 - t0)
 
-
-            # If it passes both deduplication layers, proceed with the expensive mechanics
             cp = add_hinges(cp)
             t2 = time.time()
             add_hinges_time += (t2 - t1)
@@ -144,9 +188,15 @@ def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')]
             res_packing = fold_to_cp(packing[0], inst_graph=packing[1], mv_reference=cp)
             t5 = time.time()
             packing_time += (t5 - t4)
+
+            score = hit['score']
+            if score is None:
+                score = compute_match_score(hit['distance'], q_edges, simplified_edge_count(res_tree))
+
             results.append({
                 'rank': len(results) + 1,
                 'distance': hit['distance'],
+                'score': float(score),
                 'N': N,
                 'symmetry': sym,
                 'topology_id': topo.id if topo else None,
@@ -162,7 +212,15 @@ def query_tilings(query_tree, db_configs=[(4, 'none'), (4, 'diag'), (3, 'none')]
     finally:
         for s in active_sessions.values():
             s.close()
-    print(f"Preprocessing Time: {preprocess:.4f}s,\n Add Hinges Time: {add_hinges_time:.4f}s,\n Fold Time: {fold_time:.4f}s,\n Tree Time: {tree_time:.4f}s,\n Packing Time: {packing_time:.4f}s")
+
+    print(
+        score,
+        f"Preprocessing Time: {preprocess:.4f}s,\n"
+        f" Add Hinges Time: {add_hinges_time:.4f}s,\n"
+        f" Fold Time: {fold_time:.4f}s,\n"
+        f" Tree Time: {tree_time:.4f}s,\n"
+        f" Packing Time: {packing_time:.4f}s"
+    )
     return results
 # =============================================================================
 # 4. VISUALIZATION & MEGAPLOT

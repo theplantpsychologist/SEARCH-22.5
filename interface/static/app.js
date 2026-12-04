@@ -87,10 +87,15 @@ async function runQuery() {
     Results.renderResults();
     const t0 = Date.now();
     
+    const n = Math.max(1, Number(document.getElementById("resultCount")?.value || 5));
+    const poolInput = document.getElementById("rerankPoolSize");
+    const poolSize = Math.max(n, Number(poolInput?.value || 50));
+
     const payload = {
       tree,
-      db_configs: selectedDbConfigs(),
-      n: Number(document.getElementById("resultCount")?.value || 5),
+      db_configs: dbConfigs,
+      n,
+      pool_size: poolSize,
     };
 
     const response = await fetch("/api/query", {
@@ -308,3 +313,22 @@ document.querySelectorAll('.db-toggle-group .thumb-mode-btn:not(#advancedDbBtn)'
     });
   });
 });
+
+const resultCountInput = document.getElementById("resultCount");
+const rerankPoolInput = document.getElementById("rerankPoolSize");
+
+function syncPoolMin() {
+  if (!resultCountInput || !rerankPoolInput) return;
+  const n = Math.max(1, Number(resultCountInput.value || 5));
+  rerankPoolInput.min = String(n);
+  if (Number(rerankPoolInput.value) < n) {
+    rerankPoolInput.value = String(n);
+  }
+}
+
+if (resultCountInput && rerankPoolInput) {
+  resultCountInput.addEventListener("input", syncPoolMin);
+  resultCountInput.addEventListener("change", syncPoolMin);
+  rerankPoolInput.addEventListener("change", syncPoolMin);
+  syncPoolMin();
+}
