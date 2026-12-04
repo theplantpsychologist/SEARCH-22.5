@@ -123,6 +123,19 @@ if (copyLinkBtn && shareUrlInput) {
     });
 }
 
+const idSearchForm = document.getElementById("idSearchForm");
+const idSearchInput = document.getElementById("idSearchInput");
+
+if (idSearchForm && idSearchInput) {
+  idSearchForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = idSearchInput.value.trim();
+    if (id) {
+      window.location.search = `?id=${encodeURIComponent(id)}`;
+    }
+  });
+}
+
 
 if (themeToggleBtn) {
   themeToggleBtn.addEventListener("click", () => {
@@ -551,16 +564,16 @@ async function initView() {
     // Inject directly into the main element
     if (mainEl) mainEl.appendChild(loadingImg);
 
-    const luckyBtn = document.createElement('button');
-    luckyBtn.id = 'luckyBtn';
-    luckyBtn.textContent = dict.viewRandomCp;
-    luckyBtn.style.display = 'block';
-    luckyBtn.style.margin = '2rem auto'; 
+    // const luckyBtn = document.createElement('button');
+    // luckyBtn.id = 'luckyBtn';
+    // luckyBtn.textContent = dict.viewRandomCp;
+    // luckyBtn.style.display = 'block';
+    // luckyBtn.style.margin = '2rem auto'; 
     
-    luckyBtn.addEventListener('click', () => {
-        const randomId = Math.floor(Math.random() * SVGSIZE000) + 1;
-        window.location.search = `?id=5d${randomId}`;
-    });
+    // luckyBtn.addEventListener('click', () => {
+    //     const randomId = Math.floor(Math.random() * SVGSIZE000) + 1;
+    //     window.location.search = `?id=5d${randomId}`;
+    // });
 
     const showError = (msg) => {
         if (titleEl) {
@@ -572,9 +585,9 @@ async function initView() {
         if (spinner) spinner.remove();
 
         // Inject the "I'm feeling lucky" button directly into the main element
-        if (!document.getElementById('luckyBtn') && mainEl) {
-            mainEl.appendChild(luckyBtn);
-        }
+        // if (!document.getElementById('luckyBtn') && mainEl) {
+        //     mainEl.appendChild(luckyBtn);
+        // }
     };
 
     // 1. Strict Parsing: Checks for [1 digit N][n, b, or d][1+ digit ID]
@@ -695,7 +708,7 @@ async function initView() {
             if (workspace) workspace.innerHTML = `<p>${dict.noRefsFound}</p>`;
         }
         
-        mainEl.appendChild(luckyBtn);
+        // mainEl.appendChild(luckyBtn);
 
     } catch (err) {
         // Strip the native JS "Error: " if the throw already included our translated message

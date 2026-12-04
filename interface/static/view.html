@@ -40,6 +40,34 @@
       font-size: 1.5rem;
     }
 
+    .view-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .view-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .id-search-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .id-search-input {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line, var(--border-color));
+      background: var(--bg-surface, var(--bg-panel));
+      color: var(--text, var(--text-color));
+      font-family: monospace;
+      font-size: 0.95rem;
+      width: 240px;
+    }
+
     /* Responsive Grid Rows */
     .dash-row {
       display: grid;
@@ -222,9 +250,25 @@
 
     <main class="dashboard-container">
       
-      <div style="display: flex; justify-content: space-between; align-items: baseline;">
-        <h2 id="viewTitle" data-i18n="loadingPattern">Loading Pattern...</h2>
-        <button id="sharebtn" class="icon-btn action-icon" type="button" data-i18n-aria="shareTitle" data-i18n-title="shareTitle"><img src="/assets/share.svg" alt="" aria-hidden="true" /></button>
+      <div class="view-header-bar">
+        <div class="view-title-group">
+          <h2 id="viewTitle" data-i18n="loadingPattern">Loading Pattern...</h2>
+          <button id="sharebtn" class="icon-btn action-icon" type="button" data-i18n-aria="shareTitle" data-i18n-title="shareTitle"><img src="/assets/share.svg" alt="" aria-hidden="true" /></button>
+        </div>
+
+        <form id="idSearchForm" class="id-search-form">
+          <input
+            type="text"
+            id="idSearchInput"
+            class="id-search-input"
+            placeholder="Pattern ID (e.g. 4d123)"
+            autocomplete="off"
+            aria-label="Search by Pattern ID"
+          />
+          <button id="idSearchBtn" class="icon-btn action-icon" type="submit" aria-label="Go to Pattern ID" title="Go to Pattern ID">
+            <img src="/assets/search.svg" alt="" aria-hidden="true" />
+          </button>
+        </form>
       </div>
 
       <div class="panel">
