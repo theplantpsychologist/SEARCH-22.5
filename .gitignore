@@ -12,7 +12,7 @@ obj/
 credentials.json
 # uv
 uv.lock
-
+.DS_Store
 interface/server_debug.py
 database/tilings/log_monitor.py
 database/tilings/user_logs.csv
@@ -32,7 +32,7 @@ renders/
 
 interface/server_debug.py
 database/logs/
-
+database/tilings/storage/
 .vscode/
 
 *.zip
